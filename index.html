@@ -409,9 +409,20 @@ footer {
   }
 }
 </style>
+<style>
+.skip-main{position:fixed;z-index:99999;top:8px;left:8px;background:white;color:#102448;padding:12px 18px;border-radius:8px;transform:translateY(-180%)}
+.skip-main:focus{transform:none}
+:where(a,button,summary,input):focus-visible{outline:3px solid #2699dd;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.check-progress{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;color:var(--cyan);margin:0 0 1rem}
+.check-progress progress{accent-color:var(--cyan);flex:1 1 160px;max-width:100%}
+.checklist label:has(input:checked){color:var(--green)}
+section[id]{scroll-margin-top:100px}
+</style>
 </head>
 
 <body>
+<a class="skip-main" href="#basics">Skip to content</a>
 
 <!-- NAVIGATION -->
 <nav>
@@ -953,6 +964,10 @@ git push origin main</code></pre>
     <p>Tick each item as you complete your deployment setup.</p>
   </div>
 
+  <div class="check-progress">
+    <output id="check-count" aria-live="polite"></output>
+    <progress id="check-bar" aria-label="Deployment steps complete"></progress>
+  </div>
   <div class="panel checklist">
 
     <label>
@@ -1001,6 +1016,18 @@ git push origin main</code></pre>
 </footer>
 
 <script>
+const steps = [...document.querySelectorAll('.checklist input[type="checkbox"]')];
+const progressBar = document.getElementById('check-bar');
+function showProgress() {
+  const complete = steps.filter(step => step.checked).length;
+  progressBar.max = steps.length;
+  progressBar.value = complete;
+  document.getElementById('check-count').textContent = complete + ' of ' + steps.length + ' steps complete';
+}
+steps.forEach(step => step.addEventListener('change', showProgress));
+window.addEventListener('pageshow', showProgress);
+showProgress();
+
 async function copyText(text,button) {
 
   const original = button.textContent;
